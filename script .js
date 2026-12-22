@@ -1,24 +1,23 @@
-
 const questions = [
     {
-        question: "What is the capital of India?",
-        options: ["Mumbai", "Delhi", "Chennai", "Hyderabad"],
-        answer: "Delhi"
+        question: "Which language is used for web development?",
+        options: ["HTML", "Python", "C", "Java"],
+        answer: "HTML"
     },
     {
-        question: "Which language is used for web styling?",
-        options: ["HTML", "Python", "CSS", "Java"],
-        answer: "CSS"
-    },
-    {
-        question: "What does HTML stand for?",
+        question: "What does CSS stand for?",
         options: [
-            "Hyper Text Markup Language",
-            "High Text Machine Language",
-            "Hyper Tool Multi Language",
-            "Home Text Markup Language"
+            "Computer Style Sheet",
+            "Cascading Style Sheets",
+            "Creative Style System",
+            "Colorful Style Sheet"
         ],
-        answer: "Hyper Text Markup Language"
+        answer: "Cascading Style Sheets"
+    },
+    {
+        question: "Which is a programming language?",
+        options: ["HTML", "CSS", "JavaScript", "XML"],
+        answer: "JavaScript"
     },
     {
         question: "Which company developed Java?",
@@ -26,145 +25,110 @@ const questions = [
         answer: "Sun Microsystems"
     },
     {
-        question: "Which symbol is used for comments in JavaScript?",
-        options: ["//", "##", "<!-- -->", "**"],
-        answer: "//"
-    },
-    {
-        question: "Which of these is a JavaScript data type?",
-        options: ["Number", "Browser", "Website", "Folder"],
-        answer: "Number"
-    },
-    {
-        question: "What does CPU stand for?",
-        options: [
-            "Central Processing Unit",
-            "Computer Personal Unit",
-            "Central Program Utility",
-            "Control Processing User"
-        ],
-        answer: "Central Processing Unit"
-    },
-    {
-        question: "Which tag creates a hyperlink in HTML?",
-        options: ["<p>", "<a>", "<h1>", "<img>"],
-        answer: "<a>"
-    },
-    {
-        question: "Which keyword declares a variable in JavaScript?",
-        options: ["int", "string", "let", "define"],
-        answer: "let"
-    },
-    {
-        question: "Which method displays a message in the console?",
-        options: [
-            "console.log()",
-            "print()",
-            "display()",
-            "message()"
-        ],
-        answer: "console.log()"
+        question: "Which tag is used for a heading in HTML?",
+        options: ["<p>", "<h1>", "<br>", "<img>"],
+        answer: "<h1>"
     }
 ];
 
 let currentQuestion = 0;
 let score = 0;
-let answered = false;
+let selectedAnswer = "";
+let time = 15;
+let timerInterval;
 
-const questionElement = document.getElementById("question");
-const optionsElement = document.getElementById("options");
-const questionNumber = document.getElementById("question-number");
-const scoreElement = document.getElementById("score");
+function startQuiz() {
+    document.getElementById("start-screen").style.display = "none";
+    document.getElementById("quiz-screen").style.display = "block";
+    showQuestion();
+}
 
-function loadQuestion() {
-    answered = false;
+function showQuestion() {
+    clearInterval(timerInterval);
+
+    selectedAnswer = "";
+    time = 15;
 
     const q = questions[currentQuestion];
 
-    questionNumber.textContent =
-        `Question ${currentQuestion + 1}/${questions.length}`;
+    document.getElementById("question").innerText =
+        `Question ${currentQuestion + 1}: ${q.question}`;
 
-    scoreElement.textContent = `Score: ${score}`;
-    questionElement.textContent = q.question;
-
-    optionsElement.innerHTML = "";
+    const optionsDiv = document.getElementById("options");
+    optionsDiv.innerHTML = "";
 
     q.options.forEach(option => {
-        const button = document.createElement("button");
+        const btn = document.createElement("button");
 
-        button.textContent = option;
-        button.className = "option";
+        btn.innerText = option;
+        btn.className = "option";
 
-        button.onclick = () => selectAnswer(button, option);
+        btn.onclick = () => {
+            selectedAnswer = option;
 
-        optionsElement.appendChild(button);
+            document.querySelectorAll(".option").forEach(b => {
+                b.classList.remove("selected");
+            });
+
+            btn.classList.add("selected");
+        };
+
+        optionsDiv.appendChild(btn);
     });
 
-    document.getElementById("nextBtn").textContent =
-        currentQuestion === questions.length - 1
-        ? "Finish Quiz"
-        : "Next Question";
+    document.getElementById("next-btn").innerText =
+        currentQuestion === questions.length - 1 ? "Finish Quiz" : "Next";
+
+    updateTimer();
+    timerInterval = setInterval(() => {
+        time--;
+        updateTimer();
+
+        if (time <= 0) {
+            clearInterval(timerInterval);
+            nextQuestion();
+        }
+    }, 1000);
 }
 
-function selectAnswer(button, selected) {
-    if (answered) return;
-
-    answered = true;
-
-    const correctAnswer = questions[currentQuestion].answer;
-    const allOptions = document.querySelectorAll(".option");
-
-    allOptions.forEach(option => {
-        option.disabled = true;
-
-        if (option.textContent === correctAnswer) {
-            option.classList.add("correct");
-        }
-    });
-
-    if (selected === correctAnswer) {
-        score++;
-    } else {
-        button.classList.add("wrong");
-    }
-
-    scoreElement.textContent = `Score: ${score}`;
+function updateTimer() {
+    document.getElementById("timer").innerText =
+        "Time: " + time + " seconds";
 }
 
 function nextQuestion() {
-    if (!answered) {
-        alert("Please select an answer!");
-        return;
+    clearInterval(timerInterval);
+
+    if (selectedAnswer === questions[currentQuestion].answer) {
+        score++;
     }
 
     currentQuestion++;
 
     if (currentQuestion < questions.length) {
-        loadQuestion();
+        showQuestion();
     } else {
         showResult();
     }
 }
 
 function showResult() {
-    document.getElementById("quiz").classList.add("hidden");
-    document.getElementById("result").classList.remove("hidden");
+    clearInterval(timerInterval);
 
-    document.getElementById("final-score").textContent =
-        `Your Score: ${score}/${questions.length}`;
+    document.getElementById("quiz-screen").style.display = "none";
+    document.getElementById("result-screen").style.display = "block";
 
-    document.getElementById("message").textContent =
-        score >= 7 ? "Excellent! Well done!" : "Good try! Keep practicing!";
+    document.getElementById("score").innerText =
+        `Your Score: ${score} / ${questions.length}`;
 }
 
 function restartQuiz() {
     currentQuestion = 0;
     score = 0;
 
-    document.getElementById("quiz").classList.remove("hidden");
-    document.getElementById("result").classList.add("hidden");
-
-    loadQuestion();
+    document.getElementById("result-screen").style.display = "none";
+    document.getElementById("start-screen").style.display = "block";
 }
+   
 
-loadQuestion();
+
